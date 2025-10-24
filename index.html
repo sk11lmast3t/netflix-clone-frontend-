@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Clone - React</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        /* CSS Variables */
+        :root {
+            --netflix-red: #e50914;
+            --netflix-black: #141414;
+            --netflix-dark-gray: #2f2f2f;
+            --netflix-light-gray: #b3b3b3;
+            --netflix-white: #ffffff;
+            --transition: all 0.3s ease;
+        }
+
+        /* Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--netflix-black);
+            color: var(--netflix-white);
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        /* Header & Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: var(--transition);
+            padding: 1.5rem 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.7) 10%, transparent);
+        }
+
+        header.scrolled {
+            background-color: var(--netflix-black);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--netflix-red);
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            font-size: 0.9rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--netflix-light-gray);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--netflix-red);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .search-icon, .notifications, .profile {
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .search-icon:hover, .notifications:hover {
+            transform: scale(1.1);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .profile-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 4px;
+            background-color: var(--netflix-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.5rem;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 4%;
+            background: linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.4)), url('https://source.unsplash.com/random/1920x1080/?movie') no-repeat center center/cover;
+        }
+
+        .hero-content {
+            max-width: 600px;
+            z-index: 1;
+            animation: fadeIn 1s ease;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero-description {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--netflix-light-gray);
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--netflix-white);
+            color: var(--netflix-black);
+        }
+
+        .btn-primary:hover {
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+
+        .btn-secondary {
+            background-color: rgba(109, 109, 110, 0.7);
+            color: var(--netflix-white);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(109, 109, 110, 0.5);
+        }
+
+        /* Content Sections */
+        .content-section {
+            padding: 2rem 4%;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        /* Movie Rows */
+        .movie-row {
+            display: flex;
+            overflow-x: auto;
+            gap: 0.5rem;
+            padding: 1rem 0;
+            scroll-behavior: smooth;
+        }
+
+        .movie-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .movie-card {
+            min-width: 200px;
+            border-radius: 4px;
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: scale(1.05);
+            z-index: 10;
+        }
+
+        .movie-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .movie-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            padding: 1rem;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .movie-card:hover .movie-info {
+            opacity: 1;
+        }
+
+        .movie-title {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--netflix-light-gray);
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem 4%;
+            color: var(--netflix-light-gray);
+            border-top: 1px solid var(--netflix-dark-gray);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-links a {
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            color: var(--netflix-white);
+        }
+
+        .footer-links {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links a {
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .copyright {
+            font-size: 0.8rem;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--netflix-black);
+            width: 90%;
+            max-width: 500px;
+            border-radius: 8px;
+            padding: 2rem;
+            position: relative;
+            transform: translateY(-50px);
+            transition: var(--transition);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 4px;
+            border: 1px solid var(--netflix-dark-gray);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--netflix-white);
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--netflix-red);
+        }
+
+        .error-message {
+            color: var(--netflix-red);
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        .submit-btn {
+            background-color: var(--netflix-red);
+            color: var(--netflix-white);
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        .submit-btn:hover {
+            background-color: #f40612;
+        }
+
+        /* Slider */
+        .slider-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slider-track {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+
+        .slider-item {
+            min-width: 100%;
+            flex-shrink: 0;
+        }
+
+        .slider-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            transition: var(--transition);
+        }
+
+        .slider-nav:hover {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .slider-prev {
+            left: 10px;
+        }
+
+        .slider-next {
+            right: 10px;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .footer-links {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu-btn {
+                display: block;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-description {
+                font-size: 1rem;
+            }
+            
+            .btn {
+                padding: 0.6rem 1.5rem;
+                font-size: 1rem;
+            }
+            
+            .footer-links {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            header {
+                padding: 1rem;
+            }
+            
+            .hero {
+                padding: 0 1rem;
+            }
+            
+            .content-section {
+                padding: 1rem;
+            }
+            
+            .movie-card {
+                min-width: 150px;
+            }
+            
+            .footer-links {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Movie data
+        const moviesData = [
+            { id: 1, title: "Stranger Things", year: 2016, rating: "TV-14", genre: "Sci-Fi", image: "https://source.unsplash.com/random/300x450/?stranger+things" },
+            { id: 2, title: "The Crown", year: 2016, rating: "TV-MA", genre: "Drama", image: "https://source.unsplash.com/random/300x450/?crown" },
+            { id: 3, title: "Money Heist", year: 2017, rating: "TV-MA", genre: "Action", image: "https://source.unsplash.com/random/300x450/?money+heist" },
+            { id: 4, title: "The Witcher", year: 2019, rating: "TV-MA", genre: "Fantasy", image: "https://source.unsplash.com/random/300x450/?witcher" },
+            { id: 5, title: "Dark", year: 2017, rating: "TV-MA", genre: "Thriller", image: "https://source.unsplash.com/random/300x450/?dark+series" },
+            { id: 6, title: "Ozark", year: 2017, rating: "TV-MA", genre: "Crime", image: "https://source.unsplash.com/random/300x450/?ozark" },
+            { id: 7, title: "The Queen's Gambit", year: 2020, rating: "TV-MA", genre: "Drama", image: "https://source.unsplash.com/random/300x450/?chess" },
+            { id: 8, title: "Bridgerton", year: 2020, rating: "TV-MA", genre: "Romance", image: "https://source.unsplash.com/random/300x450/?bridgerton" },
+            { id: 9, title: "Lucifer", year: 2016, rating: "TV-14", genre: "Fantasy", image: "https://source.unsplash.com/random/300x450/?lucifer" },
+            { id: 10, title: "The Umbrella Academy", year: 2019, rating: "TV-14", genre: "Action", image: "https://source.unsplash.com/random/300x450/?umbrella+academy" }
+        ];
+
+        // Movie Card Component
+        function MovieCard({ movie }) {
+            return React.createElement(
+                'div',
+                { 
+                    className: 'movie-card',
+                    onClick: () => alert(`You selected: ${movie.title}\nThis would show more details in a real implementation.`)
+                },
+                React.createElement('img', { src: movie.image, alt: movie.title }),
+                React.createElement(
+                    'div',
+                    { className: 'movie-info' },
+                    React.createElement('div', { className: 'movie-title' }, movie.title),
+                    React.createElement(
+                        'div',
+                        { className: 'movie-meta' },
+                        React.createElement('span', null, movie.year),
+                        React.createElement('span', null, movie.rating),
+                        React.createElement('span', null, movie.genre)
+                    )
+                )
+            );
+        }
+
+        // Movie Row Component
+        function MovieRow({ title, movies }) {
+            return React.createElement(
+                'section',
+                { className: 'content-section' },
+                React.createElement('h2', { className: 'section-title' }, title),
+                React.createElement(
+                    'div',
+                    { className: 'movie-row' },
+                    movies.map(movie => 
+                        React.createElement(MovieCard, { key: movie.id, movie: movie })
+                    )
+                )
+            );
+        }
+
+        // Contact Form Component with Validation
+        function ContactForm() {
+            const [formData, setFormData] = React.useState({
+                name: '',
+                email: '',
+                message: ''
+            });
+            const [errors, setErrors] = React.useState({});
+            const [isSubmitted, setIsSubmitted] = React.useState(false);
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({
+                    ...prev,
+                    [name]: value
+                }));
+                // Clear error when user starts typing
+                if (errors[name]) {
+                    setErrors(prev => ({
+                        ...prev,
+                        [name]: ''
+                    }));
+                }
+            };
+
+            const validateForm = () => {
+                const newErrors = {};
+                
+                if (!formData.name.trim()) {
+                    newErrors.name = 'Name is required';
+                }
+                
+                if (!formData.email.trim()) {
+                    newErrors.email = 'Email is required';
+                } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+                    newErrors.email = 'Email is invalid';
+                }
+                
+                if (!formData.message.trim()) {
+                    newErrors.message = 'Message is required';
+                }
+                
+                return newErrors;
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                const newErrors = validateForm();
+                
+                if (Object.keys(newErrors).length === 0) {
+                    // Form is valid - in a real app, you would send data to a server here
+                    console.log('Form submitted:', formData);
+                    setIsSubmitted(true);
+                    setTimeout(() => {
+                        setIsSubmitted(false);
+                        setFormData({ name: '', email: '', message: '' });
+                    }, 3000);
+                } else {
+                    setErrors(newErrors);
+                }
+            };
+
+            return React.createElement(
+                'form',
+                { onSubmit: handleSubmit, id: 'contact-form' },
+                React.createElement(
+                    'div',
+                    { className: 'form-group' },
+                    React.createElement('label', { htmlFor: 'name' }, 'Name'),
+                    React.createElement('input', {
+                        type: 'text',
+                        id: 'name',
+                        name: 'name',
+                        value: formData.name,
+                        onChange: handleChange,
+                        className: errors.name ? 'error' : ''
+                    }),
+                    errors.name && React.createElement(
+                        'div',
+                        { className: 'error-message', style: { display: 'block' } },
+                        errors.name
+                    )
+                ),
+                React.createElement(
+                    'div',
+                    { className: 'form-group' },
+                    React.createElement('label', { htmlFor: 'email' }, 'Email'),
+                    React.createElement('input', {
+                        type: 'email',
+                        id: 'email',
+                        name: 'email',
+                        value: formData.email,
+                        onChange: handleChange,
+                        className: errors.email ? 'error' : ''
+                    }),
+                    errors.email && React.createElement(
+                        'div',
+                        { className: 'error-message', style: { display: 'block' } },
+                        errors.email
+                    )
+                ),
+                React.createElement(
+                    'div',
+                    { className: 'form-group' },
+                    React.createElement('label', { htmlFor: 'message' }, 'Message'),
+                    React.createElement('textarea', {
+                        id: 'message',
+                        name: 'message',
+                        rows: '5',
+                        value: formData.message,
+                        onChange: handleChange,
+                        className: errors.message ? 'error' : ''
+                    }),
+                    errors.message && React.createElement(
+                        'div',
+                        { className: 'error-message', style: { display: 'block' } },
+                        errors.message
+                    )
+                ),
+                isSubmitted ? 
+                    React.createElement(
+                        'div',
+                        { style: { 
+                            backgroundColor: '#4CAF50', 
+                            color: 'white', 
+                            padding: '1rem', 
+                            borderRadius: '4px',
+                            textAlign: 'center',
+                            marginBottom: '1rem'
+                        } },
+                        'Thank you for your message! We\'ll get back to you soon.'
+                    ) : null,
+                React.createElement(
+                    'button',
+                    { type: 'submit', className: 'submit-btn' },
+                    'Send Message'
+                )
+            );
+        }
+
+        // Modal Component
+        function Modal({ isOpen, onClose, children }) {
+            React.useEffect(() => {
+                const handleEscape = (e) => {
+                    if (e.key === 'Escape') onClose();
+                };
+                
+                if (isOpen) {
+                    document.addEventListener('keydown', handleEscape);
+                    document.body.style.overflow = 'hidden';
+                }
+                
+                return () => {
+                    document.removeEventListener('keydown', handleEscape);
+                    document.body.style.overflow = 'unset';
+                };
+            }, [isOpen, onClose]);
+
+            if (!isOpen) return null;
+
+            return React.createElement(
+                'div',
+                { 
+                    className: 'modal active',
+                    onClick: (e) => e.target === e.currentTarget && onClose()
+                },
+                React.createElement(
+                    'div',
+                    { className: 'modal-content' },
+                    React.createElement(
+                        'span',
+                        { 
+                            className: 'close-modal',
+                            onClick: onClose
+                        },
+                        '×'
+                    ),
+                    children
+                )
+            );
+        }
+
+        // Slider Component
+        function Slider({ items }) {
+            const [currentIndex, setCurrentIndex] = React.useState(0);
+            
+            const nextSlide = () => {
+                setCurrentIndex(prev => (prev + 1) % items.length);
+            };
+            
+            const prevSlide = () => {
+                setCurrentIndex(prev => (prev - 1 + items.length) % items.length);
+            };
+            
+            React.useEffect(() => {
+                const interval = setInterval(nextSlide, 5000);
+                return () => clearInterval(interval);
+            }, []);
+            
+            return React.createElement(
+                'div',
+                { className: 'slider-container' },
+                React.createElement(
+                    'div', 
+                    { 
+                        className: 'slider-track',
+                        style: { transform: `translateX(-${currentIndex * 100}%)` }
+                    },
+                    items.map((item, index) => 
+                        React.createElement(
+                            'div',
+                            { key: index, className: 'slider-item' },
+                            React.createElement(
+                                'div',
+                                { 
+                                    className: 'hero',
+                                    style: { 
+                                        background: `linear-gradient(to right, rgba(0,0,0,0.8), rgba(0,0,0,0.4)), url(${item.image}) no-repeat center center/cover`
+                                    }
+                                },
+                                React.createElement(
+                                    'div',
+                                    { className: 'hero-content' },
+                                    React.createElement('h1', { className: 'hero-title' }, item.title),
+                                    React.createElement('p', { className: 'hero-description' }, item.description),
+                                    React.createElement(
+                                        'div',
+                                        { className: 'hero-buttons' },
+                                        React.createElement(
+                                            'button',
+                                            { 
+                                                className: 'btn btn-primary',
+                                                onClick: () => alert(`Playing trailer for ${item.title}`)
+                                            },
+                                            React.createElement('i', { className: 'fas fa-play' }),
+                                            ' Watch Trailer'
+                                        ),
+                                        React.createElement(
+                                            'button',
+                                            { 
+                                                className: 'btn btn-secondary',
+                                                onClick: () => alert(`More info about ${item.title}`)
+                                            },
+                                            React.createElement('i', { className: 'fas fa-info-circle' }),
+                                            ' More Info'
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+                React.createElement(
+                    'button',
+                    { 
+                        className: 'slider-nav slider-prev',
+                        onClick: prevSlide
+                    },
+                    '‹'
+                ),
+                React.createElement(
+                    'button',
+                    { 
+                        className: 'slider-nav slider-next',
+                        onClick: nextSlide
+                    },
+                    '›'
+                )
+            );
+        }
+
+        // Header Component
+        function Header() {
+            const [scrolled, setScrolled] = React.useState(false);
+            
+            React.useEffect(() => {
+                const handleScroll = () => {
+                    setScrolled(window.scrollY > 100);
+                };
+                
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+            
+            return React.createElement(
+                'header',
+                { className: scrolled ? 'scrolled' : '' },
+                React.createElement('div', { className: 'logo' }, 'NETFLIX'),
+                React.createElement(
+                    'nav',
+                    { className: 'nav-links' },
+                    React.createElement('a', { href: '#', className: 'active' }, 'Home'),
+                    React.createElement('a', { href: '#' }, 'TV Shows'),
+                    React.createElement('a', { href: '#' }, 'Movies'),
+                    React.createElement('a', { href: '#' }, 'New & Popular'),
+                    React.createElement('a', { href: '#' }, 'My List')
+                ),
+                React.createElement(
+                    'div',
+                    { className: 'nav-right' },
+                    React.createElement(
+                        'div',
+                        { className: 'search-icon' },
+                        React.createElement('i', { className: 'fas fa-search' })
+                    ),
+                    React.createElement(
+                        'div',
+                        { className: 'notifications' },
+                        React.createElement('i', { className: 'fas fa-bell' })
+                    ),
+                    React.createElement(
+                        'div',
+                        { className: 'profile' },
+                        React.createElement('div', { className: 'profile-img' }, 'U'),
+                        React.createElement('i', { className: 'fas fa-caret-down' })
+                    ),
+                    React.createElement(
+                        'button',
+                        { className: 'mobile-menu-btn' },
+                        React.createElement('i', { className: 'fas fa-bars' })
+                    )
+                )
+            );
+        }
+
+        // Footer Component
+        function Footer({ onContactClick }) {
+            return React.createElement(
+                'footer',
+                null,
+                React.createElement(
+                    'div',
+                    { className: 'social-links' },
+                    React.createElement('a', { href: '#' }, React.createElement('i', { className: 'fab fa-facebook' })),
+                    React.createElement('a', { href: '#' }, React.createElement('i', { className: 'fab fa-instagram' })),
+                    React.createElement('a', { href: '#' }, React.createElement('i', { className: 'fab fa-twitter' })),
+                    React.createElement('a', { href: '#' }, React.createElement('i', { className: 'fab fa-youtube' }))
+                ),
+                React.createElement(
+                    'div',
+                    { className: 'footer-links' },
+                    React.createElement('a', { href: '#' }, 'FAQ'),
+                    React.createElement('a', { href: '#' }, 'Help Center'),
+                    React.createElement('a', { href: '#' }, 'Account'),
+                    React.createElement('a', { href: '#' }, 'Media Center'),
+                    React.createElement('a', { href: '#' }, 'Investor Relations'),
+                    React.createElement('a', { href: '#' }, 'Jobs'),
+                    React.createElement('a', { href: '#' }, 'Ways to Watch'),
+                    React.createElement('a', { href: '#' }, 'Terms of Use'),
+                    React.createElement('a', { href: '#' }, 'Privacy'),
+                    React.createElement('a', { href: '#' }, 'Cookie Preferences'),
+                    React.createElement('a', { href: '#' }, 'Corporate Information'),
+                    React.createElement('a', { href: '#', onClick: onContactClick }, 'Contact Us')
+                ),
+                React.createElement(
+                    'div',
+                    { className: 'copyright' },
+                    '© 2023 Netflix Clone. This is a demo project for educational purposes.'
+                )
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [isModalOpen, setIsModalOpen] = React.useState(false);
+            
+            // Shuffle movies for different rows
+            const shuffledMovies = [...moviesData].sort(() => 0.5 - Math.random());
+            const trendingMovies = shuffledMovies.slice(0, 6);
+            const popularMovies = shuffledMovies.slice(2, 8);
+            const topPicksMovies = shuffledMovies.slice(4, 10);
+            
+            // Slider items
+            const sliderItems = [
+                {
+                    title: "Stranger Things",
+                    description: "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.",
+                    image: "https://source.unsplash.com/random/1920x1080/?stranger+things"
+                },
+                {
+                    title: "The Witcher",
+                    description: "Geralt of Rivia, a mutated monster-hunter for hire, journeys toward his destiny in a turbulent world where people often prove more wicked than beasts.",
+                    image: "https://source.unsplash.com/random/1920x1080/?witcher"
+                },
+                {
+                    title: "Money Heist",
+                    description: "An unusual group of robbers attempt to carry out the most perfect robbery in Spanish history - stealing 2.4 billion euros from the Royal Mint of Spain.",
+                    image: "https://source.unsplash.com/random/1920x1080/?money+heist"
+                }
+            ];
+            
+            return React.createElement(
+                React.Fragment,
+                null,
+                React.createElement(Header),
+                React.createElement(Slider, { items: sliderItems }),
+                React.createElement(MovieRow, { title: 'Trending Now', movies: trendingMovies }),
+                React.createElement(MovieRow, { title: 'Popular on Netflix', movies: popularMovies }),
+                React.createElement(MovieRow, { title: 'Top Picks for You', movies: topPicksMovies }),
+                React.createElement(Footer, { onContactClick: () => setIsModalOpen(true) }),
+                React.createElement(
+                    Modal,
+                    { 
+                        isOpen: isModalOpen, 
+                        onClose: () => setIsModalOpen(false) 
+                    },
+                    React.createElement('h2', null, 'Contact Us'),
+                    React.createElement(ContactForm)
+                )
+            );
+        }
+
+        // Render the App
+        ReactDOM.render(React.createElement(App), document.getElementById('root'));
+    </script>
+</body>
+</html>
